@@ -1,6 +1,6 @@
 ---
 title: Zero Emissions Vehicles in California
-author: Your Name Here
+author: Cheyenne Paw
 format: typst
 ---
 
@@ -10,9 +10,9 @@ Replace the placeholders below with your responses and R code. Refer to the proj
 
 Write three different questions you are curious about that can be answered by interacting with the CEC dashboard.
 
-1. [Your first question here.]
-2. [Your second question here.]
-3. [Your third question here.]
+1. What is the most popular model of car?
+2. Which county has the highest number of ZEV?
+3. Which county has the highest growth of ZEV over the past year?
 
 ### Part 2: The Data Behind the Dashboard
 
