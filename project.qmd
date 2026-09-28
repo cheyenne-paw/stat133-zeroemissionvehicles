@@ -56,7 +56,7 @@ summarize(zev, cum_sales = sum(`Number of Vehicles`))
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-Got the same result!
+Got 2,702,646, the same result!
 
 #### 2. Year-to-date 2026 total sales
 
@@ -70,39 +70,48 @@ summarize(year_2026, sales_ytd = sum(`Number of Vehicles`))
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Got the same result!
+Got 151,525, the same result!
 
 #### 3. Year-to-date 2026 total sales for your county
 
 Use your home county if you are from California; otherwise, use Alameda County.
 
-**County:** [Your county here.]
+**County:** San Mateo
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** Filter by county, select "San Mateo". 
+Reported value: 5083
 
 ```{r}
-# Add your dplyr pipeline here.
+summarize(filter(year_2026, COUNTY == 'San Mateo'), smc_salesytd = sum(`Number of Vehicles`))
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+Got 5083, the same result! 
 
 #### 4. 2026 total sales separated by BEV, PHEV, and FCEV
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** Middle section under the annual sales.
+BEV: 132,453. PHEV: 18,901.  FCEV: 171
 
 ```{r}
-# Add your dplyr pipeline here.
+# BEV or Electric Vehicles
+summarize(filter(year_2026, FUEL_TYPE == 'Electric'), bev_sales = sum(`Number of Vehicles`)) 
+
+# PHEV
+summarize(filter(year_2026, FUEL_TYPE == 'PHEV'), phev_sales = sum(`Number of Vehicles`))
+
+# FCEV
+summarize(filter(year_2026, FUEL_TYPE == 'Hydrogen'), fcev_sales = sum(`Number of Vehicles`))
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+Got the same results! 
 
 #### 5. Year-to-date ZEV Share
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** 17.5%
 
 ```{r}
 # Add your dplyr pipeline here.
@@ -110,19 +119,38 @@ Use your home county if you are from California; otherwise, use Alameda County.
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+I think that this can't be recreated because ZEV share is percentage calculated of total ZEV sales over total vehicle sales. I don't have access to total sales of all vehicles. 
 
 #### 6. Counts of 2026 Tesla sales, split by model
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** Middle section, near the map of CA.
+Model Y: 53682
+Model 3: 17827
+Model X: 2809
+Model S: 1667
+Cybertruck: 1499
 
 ```{r}
-# Add your dplyr pipeline here.
+# Model Y Sales 
+summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model Y'), modely_sales = sum(`Number of Vehicles`))
+
+# Model 3 Sales 
+summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model 3'), model3_sales = sum(`Number of Vehicles`))
+
+# Model X Sales 
+summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model X'), modelx_sales = sum(`Number of Vehicles`))
+
+# Model S Sales 
+summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model S'), models_sales = sum(`Number of Vehicles`))
+
+# Cybertruck Sales 
+summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Cybertruck'), cybertruck_sales = sum(`Number of Vehicles`))
+
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+Got the same results
 
 #### 7. Counts of 2026 sales, split first by make, then by model
 
