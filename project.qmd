@@ -60,15 +60,17 @@ Got the same result!
 
 #### 2. Year-to-date 2026 total sales
 
-**Dashboard location and reported value(s):** [Your response here.]
+**Dashboard location and reported value(s):** Middle column, under annual sales. 
+Reported 151,525.
 
 ```{r}
-# Add your dplyr pipeline here.
+year_2026 <- filter(zev, `Data Year` == 2026)
+summarize(year_2026, sales_ytd = sum(`Number of Vehicles`))
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-[Your response here.]
+[Got the same result!
 
 #### 3. Year-to-date 2026 total sales for your county
 
