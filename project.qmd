@@ -1,6 +1,6 @@
 ---
 title: Zero Emissions Vehicles in California
-author: Cheyenne Paw
+author: Cheyenne
 format: typst
 ---
 
@@ -10,9 +10,9 @@ Replace the placeholders below with your responses and R code. Refer to the proj
 
 Write three different questions you are curious about that can be answered by interacting with the CEC dashboard.
 
-1. What is the most popular model of car?
+1. What is the most popular model of ZEV?
 2. Which county has the highest number of ZEV?
-3. Which county has the highest growth of ZEV over the past year?
+3. Which county has the largest increase of ZEV sales from 2025 to 2026?
 
 ### Part 2: The Data Behind the Dashboard
 
@@ -21,26 +21,26 @@ Write three different questions you are curious about that can be answered by in
 Save `New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx` in your repository's `data/` folder. Add code below to load the packages you need and import the County sheet as `zev`.
 
 ```{r}
-# Add your package-loading and data-import code here.
+zev <- read_excel("data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx", sheet = "County")
 ```
 
 #### What does the data record?
 
 After reviewing all three sheets and the dashboard documentation, explain precisely whether the data records new ZEV sales, purchases, or registrations.
 
-[Your answer here.]
+The data records indicate an estimation of new ZEV car purchases/sales by reveiwing DMV vehicle registration, looking at the model of the car and mileage. 
 
 #### Included and excluded transactions
 
 What types of transactions are included in the tally, and what types are excluded?
 
-[Your answer here.]
+Types of transactions that are included in the tally are newly sold vehicles (under a mileage threshold) and a recent model. Something that would be excluded would be if a used ZEV was sold, because it may not meet these thresholds.
 
 #### Unit of observation
 
 For the County sheet, what does each row represent?
 
-[Your answer here.]
+Each row represents a unique ZEV vehicle type that was purchased within the county.
 
 ### Part 3: Checking the Dashboard
 
