@@ -51,7 +51,8 @@ For each statistic, identify where it appears on the dashboard and recreate it f
 **Dashboard location and reported value(s):** Top left, reported 2,702,646.
 
 ```{r}
-summarize(zev, cum_sales = sum(`Number of Vehicles`))
+zev |>
+    summarize(cum_sales = sum(`Number of Vehicles`))
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
@@ -64,8 +65,11 @@ Got 2,702,646, the same result!
 Reported 151,525.
 
 ```{r}
-year_2026 <- filter(zev, `Data Year` == 2026)
-summarize(year_2026, sales_ytd = sum(`Number of Vehicles`))
+
+zev |>
+    filter(`Data Year` == 2026) |>
+    summarize(sales_ytd = sum(`Number of Vehicles`))
+
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
@@ -82,7 +86,11 @@ Use your home county if you are from California; otherwise, use Alameda County.
 Reported value: 5083
 
 ```{r}
-summarize(filter(year_2026, COUNTY == 'San Mateo'), smc_salesytd = sum(`Number of Vehicles`))
+
+zev |>
+    filter(`Data Year` == 2026, `COUNTY` == 'San Mateo') |>
+    summarize(smc_salesytd = sum(`Number of Vehicles`))
+
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
@@ -95,14 +103,10 @@ Got 5083, the same result!
 BEV: 132,453. PHEV: 18,901.  FCEV: 171
 
 ```{r}
-# BEV or Electric Vehicles
-summarize(filter(year_2026, FUEL_TYPE == 'Electric'), bev_sales = sum(`Number of Vehicles`)) 
-
-# PHEV
-summarize(filter(year_2026, FUEL_TYPE == 'PHEV'), phev_sales = sum(`Number of Vehicles`))
-
-# FCEV
-summarize(filter(year_2026, FUEL_TYPE == 'Hydrogen'), fcev_sales = sum(`Number of Vehicles`))
+zev|>
+    filter(`Data Year` == 2026) |>
+    group_by(FUEL_TYPE) |>
+    summarize(total_sales = sum(`Number of Vehicles`))
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
@@ -131,26 +135,16 @@ Model S: 1667
 Cybertruck: 1499
 
 ```{r}
-# Model Y Sales 
-summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model Y'), modely_sales = sum(`Number of Vehicles`))
-
-# Model 3 Sales 
-summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model 3'), model3_sales = sum(`Number of Vehicles`))
-
-# Model X Sales 
-summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model X'), modelx_sales = sum(`Number of Vehicles`))
-
-# Model S Sales 
-summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Model S'), models_sales = sum(`Number of Vehicles`))
-
-# Cybertruck Sales 
-summarize(filter(year_2026, MAKE == 'Tesla', MODEL == 'Cybertruck'), cybertruck_sales = sum(`Number of Vehicles`))
+zev|>
+    filter(`Data Year` == 2026, `MAKE` == "Tesla") |>
+    group_by(`MODEL`) |>
+    summarize(total_sales = sum(`Number of Vehicles`))
 
 ```
 
 **Result and comparison, or explanation of why this cannot be recreated:**
 
-Got the same results
+Got the same results!
 
 #### 7. Counts of 2026 sales, split first by make, then by model
 
@@ -170,33 +164,47 @@ Optional extra challenge: replicate the dashboard’s row arrangement.
 
 Select **four of the following five questions**. For each selected question, include your analysis and state the strongest reason someone could argue that your analysis is misleading.
 
-**Questions selected:** [List four letters here.]
+**Questions selected:** ABCD
 
 #### A. Your Questions
 
 Select one of the questions you wrote in Part 1 and answer it using the data. If it cannot be answered, explain what additional data you would need.
 
-**Selected question:** [Your question here.]
+**Selected question:** Which county has the largest increase of ZEV sales from 2025 to 2026?
 
 ```{r}
-# Add your analysis code here, if applicable.
+zev|>
++     filter(`Data Year` == 2025) |>
++     group_by(`COUNTY`) |>
++     summarize(sales_2025 = sum(`Number of Vehicles`))
+
+zev|>
++     filter(`Data Year` == 2026) |>
++     group_by(`COUNTY`) |>
++     summarize(sales_2026 = sum(`Number of Vehicles`))
+
 ```
 
-**Answer, or additional data needed:** [Your response here.]
+**Answer, or additional data needed:** Not sure how to, but I think that I need to find some way to combine these two tables into one, and then use arrange() to find the highest comparison or subtraction between these two? I need them to be joined on top of the "County" value and subtracted 2026-2025 I believe.
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** Counties that have a population that may not always be able to afford "new" vehicle would have sales that are done person-to-person that aren't counted as official ZEV vehicle sales for this dataset.
 
 #### B. Tax Credit Effect
 
 The assignment describes incentives ending on September 30, 2025. Is there a Q3 2025 surge followed by a Q4 drop, and does it differ between BEVs and PHEVs?
 
 ```{r}
-# Add your analysis code here.
+> zev |>
++   filter(`Data Year` == 2025) |>
++   filter(`Quarter` == 3| `Quarter` == 4) |>
++   filter(FUEL_TYPE == "Electric" | FUEL_TYPE == "PHEV") |>
++   group_by(Quarter, FUEL_TYPE) |>
++   summarize(total_sales = sum(`Number of Vehicles`))
 ```
 
-**Answer and comparison of BEVs and PHEVs:** [Your response here.]
+**Answer and comparison of BEVs and PHEVs:** It shows that the number of sales in Q3 was significantly higher than that of Q4, indicating a "surge" and a "drop". Though the trend remains the same, PHEV are less popular than purely electric vehicles.
 
-**Strongest reason this analysis could be misleading:** [Your response here.]
+**Strongest reason this analysis could be misleading:** This could be misleading because this trend only shows a correlation, not direct causation that the tax credit affected sales. 
 
 #### C. Market Concentration
 
@@ -217,10 +225,31 @@ Which make is disproportionately popular in each county compared with its statew
 **Statistic and any exclusions:** [Your response here.]
 
 ```{r}
-# Add your analysis code here.
+#created a new table that added up sales by make
+county_make <- zev |>
++   filter(`Data Year` == 2026) |>
++   group_by(COUNTY, MAKE) |>
++   summarize(make_sales = sum(`Number of Vehicles`))
+
+#added a new row to the table, calculating the county share
+county_make <- county_make |>
++   group_by(COUNTY) |>
++   mutate(
++     county_share = make_sales / sum(make_sales)
++   )
+
+#calculate the state share
+state_make <- zev |>
+  filter(`Data Year` == 2026) |>
+  group_by(MAKE) |>
+  summarize(make_sales_state = sum(`Number of Vehicles`)) |>
+  mutate(
+    state_share = make_sales_state / sum(make_sales_state)
+  )
+
 ```
 
-**Answer and interpretation:** [Your response here.]
+**Answer and interpretation:** I'm not too sure but I could find some way to compare the 
 
 **Strongest reason this analysis could be misleading:** [Your response here.]
 
